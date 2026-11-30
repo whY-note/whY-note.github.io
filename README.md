@@ -70,6 +70,7 @@ https://whY-note.github.io
 - [x] 加 World Map
 - [x] Life Room 窗外按广东顺德每日的日出、日落切换白天与月亮星空夜景；夜间台灯发出暖黄光，白天关闭。
 - [x] Life Room 中的窗帘没有用挂钩挂在杆子上，现在是悬空的。
+- [x] 更换 Life Room 加载时的图片
 - [ ] 写一个tutorial，用于指导如何对网站进行修改
 - [ ] 给主要的代码文件添加注释
 

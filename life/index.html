@@ -15,10 +15,18 @@
 <body>
   <main id="scene-wrap" class="room-stage" aria-labelledby="room-heading" aria-busy="true">
     <h1 id="room-heading" class="sr-only">Haowen 的生活房间</h1>
-    <img id="room-poster" class="room-poster" src="./models/room-preview.webp" alt="阳光照进左侧窗户，窗下是书桌；后墙依次挂着照片、地图和书法，右侧高低柜上摆着书本、相册和唱片机" width="1500" height="1000">
+    <div class="room-loading-backdrop" aria-hidden="true">
+      <img class="room-loading-sky" src="/assets/images/background/star.jpg" alt="" width="4000" height="3462" decoding="async">
+      <div class="room-meteors">
+        <span class="meteor"></span><span class="meteor"></span>
+        <span class="meteor"></span><span class="meteor"></span>
+        <span class="meteor"></span><span class="meteor"></span>
+        <span class="meteor"></span><span class="meteor"></span>
+      </div>
+    </div>
     <canvas id="room-canvas" aria-label="可交互的三维房间" aria-describedby="room-help" tabindex="0"></canvas>
     <p id="room-help" class="sr-only">桌面拖动可小幅环视，手机竖屏左右拖动查看房间，滚轮或双指缩放。点击物品打开内容。聚焦画布后，方向键调整视野，加减键缩放，Home 恢复视角。</p>
-    <div id="loading-status" class="loading-status" role="status" aria-live="polite"><span class="loading-dot" aria-hidden="true"></span><span id="loading-text">正在打开房间…</span></div>
+    <div id="loading-status" class="loading-status" role="status" aria-live="polite"><span id="loading-text">Loading room…</span></div>
   </main>
 
   <a class="back-link glass" href="/">返回主页</a>
@@ -33,7 +41,10 @@
     </div>
   </div>
   <div id="link-toast" role="status" aria-live="polite"></div>
-  <noscript><p class="noscript-message glass">三维交互需要 JavaScript，请启用后刷新页面。</p></noscript>
+  <noscript>
+    <style>.room-meteors, #loading-status { display: none; }</style>
+    <p class="noscript-message glass">三维交互需要 JavaScript，请启用后刷新页面。</p>
+  </noscript>
   <script src="./script.js" defer></script>
 </body>
 </html>

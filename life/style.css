@@ -19,10 +19,24 @@ button:focus-visible, a:focus-visible, canvas:focus-visible { outline: 2px solid
 .room-stage { position: fixed; inset: 0; width: 100%; height: 100vh; height: 100dvh; overflow: hidden; isolation: isolate; }
 #room-canvas { display: block; width: 100%; height: 100%; touch-action: none; opacity: 0; transition: opacity .45s ease; }
 .room-stage.is-ready #room-canvas { opacity: 1; }
-.room-poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; z-index: -1; transition: opacity .45s ease; }
-.room-stage.is-ready .room-poster { opacity: 0; }
+.room-loading-backdrop { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: #101a30; transition: opacity .45s ease, visibility 0s; }
+.room-loading-sky { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.room-stage.is-ready .room-loading-backdrop { opacity: 0; visibility: hidden; transition: opacity .45s ease, visibility 0s linear .45s; }
+.room-meteors { position: absolute; inset: 0; --meteor-travel: clamp(300px, 75vmin, 900px); }
+/* Eight staggered tracks repeat every 3.2s: 2.5 meteors/s, each visible for about 1s. */
+.meteor { position: absolute; left: var(--x); top: var(--y); width: clamp(90px, 13vmin, 180px); height: 2px; border-radius: 50%; opacity: 0; background: linear-gradient(to right, #f4fbff, #b8dfff99 25%, #a2d3ff00); box-shadow: 0 0 8px #b8dfff66; transform-origin: left center; animation: room-meteor 3.2s linear infinite; animation-delay: var(--delay); }
+.meteor::before { content: ""; position: absolute; left: 0; top: -1px; width: 4px; height: 4px; border-radius: 50%; background: #f4fbff; box-shadow: 0 0 9px #c9e8ff; }
+.meteor:nth-child(1) { --x: 94%; --y: -8%; --delay: 0s; }
+.meteor:nth-child(2) { --x: 70%; --y: 12%; --delay: -.4s; }
+.meteor:nth-child(3) { --x: 104%; --y: 26%; --delay: -.8s; }
+.meteor:nth-child(4) { --x: 58%; --y: 1%; --delay: -1.2s; }
+.meteor:nth-child(5) { --x: 86%; --y: 32%; --delay: -1.6s; }
+.meteor:nth-child(6) { --x: 76%; --y: -4%; --delay: -2s; }
+.meteor:nth-child(7) { --x: 98%; --y: 8%; --delay: -2.4s; }
+.meteor:nth-child(8) { --x: 64%; --y: 38%; --delay: -2.8s; }
+.room-stage.is-ready .meteor { animation-play-state: paused; }
+.room-stage.has-error .room-meteors { display: none; }
 .room-stage.is-night { background: #252d40; }
-.room-stage.is-night .room-poster { filter: brightness(.42) saturate(.6); }
 .room-stage.is-night ~ .scene-toolbar .gesture-hint { color: #e0e6f1; text-shadow: 0 1px 7px #111827; }
 .glass { background: #faf8efdc; border: 1px solid #ffffff8c; box-shadow: 0 4px 22px #302c2210; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
 .back-link { position: fixed; top: var(--top); left: max(var(--edge), env(safe-area-inset-left)); z-index: 3; display: grid; place-items: center; padding: 0 18px; min-height: 44px; border-radius: 24px; font-size: .875rem; }
@@ -34,15 +48,19 @@ button:focus-visible, a:focus-visible, canvas:focus-visible { outline: 2px solid
 .toolbar-buttons .icon-button { font-size: 1.2rem; }
 .toolbar-buttons .reset-button { padding: 0 15px; }
 .toolbar-buttons .pan-button { padding: 0 12px; }
-.loading-status { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; gap: 10px; align-items: center; padding: 15px 22px; max-width: calc(100% - 32px); border-radius: 24px; background: #faf8f0ee; box-shadow: 0 4px 30px #302c2214; font-size: .9375rem; line-height: 1.6; }
-.loading-dot { width: 6px; height: 6px; flex-shrink: 0; border-radius: 50%; background: #69815e; animation: breathe 1.5s ease-in-out infinite; }
+/* Match the Projects cards' frosted background, border and shadow. */
+.loading-status { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; gap: 10px; align-items: center; padding: 15px 22px; max-width: calc(100% - 32px); border: 1px solid #eee; border-radius: 24px; color: #ffebb8; background: rgba(255,255,255,0.02); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px); font-size: .9375rem; line-height: 1.6; }
+.room-stage[aria-busy="true"] #loading-text { font-weight: 700; }
 .room-stage.has-error .loading-status { top: auto; bottom: calc(var(--bottom) + 60px); transform: translateX(-50%); width: max-content; }
-.room-stage.has-error .loading-dot { display: none; }
 #link-toast { position: fixed; left: 50%; bottom: calc(var(--bottom) + 100px); z-index: 6; width: max-content; max-width: calc(100% - 32px); padding: 14px 22px; border-radius: 12px; color: #faf9f3; background: #344336ed; box-shadow: 0 5px 22px #24322320; font-size: .9375rem; line-height: 1.6; opacity: 0; transform: translate(-50%, 8px); pointer-events: none; transition: opacity .2s, transform .2s; text-align: center; }
 #link-toast.show { opacity: 1; transform: translate(-50%, 0); }
 .noscript-message { position: fixed; left: 16px; bottom: 16px; z-index: 3; padding: 12px 16px; border-radius: 12px; max-width: calc(100% - 32px); font-size: .875rem; }
-@keyframes breathe { 50% { opacity: .3; } }
-@media (max-aspect-ratio: 6/5) { .room-poster { object-position: left center; } }
+@keyframes room-meteor {
+  0% { opacity: 0; transform: translate(0, 0) rotate(-45deg); }
+  3%, 23% { opacity: 1; }
+  32% { opacity: 0; transform: translate(calc(-1 * var(--meteor-travel)), var(--meteor-travel)) rotate(-45deg); }
+  100% { opacity: 0; transform: translate(calc(-1 * var(--meteor-travel)), var(--meteor-travel)) rotate(-45deg); }
+}
 @media (max-width: 600px) {
   .gesture-hint { font-size: .75rem; }
   .toolbar-buttons button { min-width: 40px; min-height: 44px; }

@@ -17,7 +17,6 @@ const MAX_ZOOM = 1.22;
 export async function initialiseRoom({ activate, unavailable }) {
   const stage = document.getElementById("scene-wrap");
   const canvas = document.getElementById("room-canvas");
-  const poster = document.getElementById("room-poster");
   const loading = document.getElementById("loading-status");
   const toolbar = document.querySelector(".scene-toolbar");
   const hint = document.querySelector(".gesture-hint");
@@ -135,7 +134,6 @@ export async function initialiseRoom({ activate, unavailable }) {
   }
   function crop(offset) {
     panOffset = applyPanoramaCrop(camera, frame, offset);
-    poster.style.objectPosition = `${frame.panMax ? panOffset / frame.panMax * 100 : 50}% center`;
     requestRender();
   }
   function zoom(value) {
@@ -410,6 +408,9 @@ export async function initialiseRoom({ activate, unavailable }) {
     resize();
     renderer.shadowMap.needsUpdate = true;
     await renderer.compileAsync(scene, camera);
+    if (disposed || failed) return;
+    // Paint the actual room before fading out the independent loading backdrop.
+    renderer.render(scene, camera);
     if (disposed || failed) return;
     ready = true;
     toolbar.hidden = false; loading.hidden = true;

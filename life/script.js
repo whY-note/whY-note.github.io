@@ -42,7 +42,7 @@ const ROOM_LINKS = {
     statusText.textContent = message;
   }
 
-  // The clock also runs when WebGL is unavailable, keeping the poster in sync.
+  // Keep the daylight state current independently of room module loading.
   const daylightReady = import("./room-daylight.js").then(({ createShundeDaylightClock }) => {
     const clock = createShundeDaylightClock((state, { immediate }) => {
       stage.classList.toggle("is-night", state.mode === "night");
