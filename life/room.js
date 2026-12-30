@@ -373,8 +373,11 @@ export async function initialiseRoom({ activate, unavailable }) {
     if (disposed || failed) return;
     model = gltf.scene;
     refineWindowScenery(model);
+    // Temporarily hide the entire scroll without changing the Blender model.
+    const calligraphy = model.getObjectByName("Calligraphy");
+    if (calligraphy) calligraphy.visible = false;
     viewSettings = model.getObjectByName("RoomShell")?.userData.view || DEFAULT_VIEW;
-    model.traverse((object) => {
+    model.traverseVisible((object) => {
       if (!object.isMesh) return;
       object.castShadow = object.receiveShadow = !object.name.includes("NoShadow");
       for (const material of Array.isArray(object.material) ? object.material : [object.material]) {
