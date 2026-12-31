@@ -192,7 +192,7 @@ loading faster -->
 <section data-aos="fade-up" markdown="1">
 
 # Honors & Academic Awards
-
+<!-- 
 <div class="honors-grid">
 {% for honor in site.data.honors %}
     <div class="honor-card">
@@ -207,7 +207,13 @@ loading faster -->
         <h3 class="honor-title">{{ honor.title }}</h3>
     </div>
 {% endfor %}
-</div>
+</div> -->
+
+<ul>
+{% for honor in site.data.honors %}
+    <li>{{ honor.title | escape }}</li>
+{% endfor %}
+</ul>
 
 </section>
 
